@@ -6,7 +6,7 @@ export const GET_ALL_CMS = gql`
       total
       offset
       limit
-      data {
+      items {
         id
         name
         gender

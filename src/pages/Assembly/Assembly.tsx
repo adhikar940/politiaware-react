@@ -163,7 +163,7 @@ const Assembly: React.FC = () => {
 
   // Map API response to MLARecord objects (current page batch)
   const mlaList: MLARecord[] = useMemo(() => {
-    const rawList = data?.allMLAs?.data;
+    const rawList = data?.allMLAs?.items;
     if (!rawList || !Array.isArray(rawList)) return [];
 
     return rawList.map((item: any, idx: number) => ({

@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { ApolloClient, InMemoryCache, ApolloProvider, createHttpLink } from '@apollo/client';
+import { ApolloClient, InMemoryCache, ApolloProvider, ApolloLink, createHttpLink } from '@apollo/client';
 import {
   getPrimaryGraphQLUrl,
   getSecondaryGraphQLUrl,
@@ -12,6 +12,8 @@ import {
 } from './config';
 import { fetchWithFailover } from './services/fetchWithFailover';
 import { loadAdSenseScript } from './utils/loadAdSense';
+import { SQLiteApolloLink } from './services/sqliteApolloLink';
+import { getDatabaseConnection } from './services/sqliteService';
 
 // Load Google AdSense dynamically only when on Web, non-localhost, and VITE_ADSENSE_PUB_ID is set
 loadAdSenseScript();
@@ -19,6 +21,11 @@ loadAdSenseScript();
 // Eagerly trigger runtime configuration fetch if available
 loadConfig().catch((err) => {
   console.warn('Failed to load runtime config, falling back to default/env GraphQL endpoint:', err);
+});
+
+// Pre-initialize local SQLite database (copies bundled seed database on first install)
+getDatabaseConnection().catch((err) => {
+  console.warn('SQLite initialization deferred:', err);
 });
 
 const httpLink = createHttpLink({
@@ -58,7 +65,7 @@ const httpLink = createHttpLink({
 });
 
 const client = new ApolloClient({
-  link: httpLink,
+  link: ApolloLink.from([new SQLiteApolloLink(), httpLink]),
   cache: new InMemoryCache(),
 });
 

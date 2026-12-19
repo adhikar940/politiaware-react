@@ -30,3 +30,15 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+
+# Android & Keystores
+*.keystore
+*.jks
+android/keystore.properties
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/**/*.apk
+android/**/*.aab
+

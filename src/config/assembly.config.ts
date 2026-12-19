@@ -7,7 +7,7 @@ export const assemblyConfig: EntityConfig = {
     queryName: 'allMLAs',
     aggregatorQueryName: 'mlaaggregator',
     filterTypeName: 'AsyncFilterAssemblyMlaDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'party.partyname', 'party.partyColor'],
   },

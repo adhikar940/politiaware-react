@@ -1,5 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
+export type DomainEndpointKey = 'politi' | 'organ' | 'sports' | 'social';
+
 export const PRIMARY_GRAPHQL_ENDPOINT = 'https://politiaware-api-render.samadhikar.com/graphql/async/';
 export const SECONDARY_GRAPHQL_ENDPOINT = 'https://politiaware-api-gcp.samadhikar.com/graphql/async/';
 export const DEFAULT_PRIMARY_TIMEOUT_MS = 2000;
@@ -83,6 +85,44 @@ export const getSecondaryGraphQLUrl = (): string => {
   }
 
   return SECONDARY_GRAPHQL_ENDPOINT;
+};
+
+/**
+ * Resolves the GraphQL endpoint URL for a specific backend domain schema
+ * (/graphql/politi/, /graphql/organ/, /graphql/sports/, /graphql/social/).
+ * Preserves /graphql/async/ backward compatibility for Politiaware when configured.
+ */
+export const getDomainGraphQLUrl = (
+  domain: DomainEndpointKey,
+  isSecondary = false
+): string => {
+  const envMap: Record<DomainEndpointKey, string | undefined> = isSecondary
+    ? {
+        politi: import.meta.env.VITE_POLITI_SECONDARY_GRAPHQL_ENDPOINT,
+        organ: import.meta.env.VITE_ORGAN_SECONDARY_GRAPHQL_ENDPOINT,
+        sports: import.meta.env.VITE_SPORTS_SECONDARY_GRAPHQL_ENDPOINT,
+        social: import.meta.env.VITE_SOCIAL_SECONDARY_GRAPHQL_ENDPOINT,
+      }
+    : {
+        politi: import.meta.env.VITE_POLITI_GRAPHQL_ENDPOINT,
+        organ: import.meta.env.VITE_ORGAN_GRAPHQL_ENDPOINT,
+        sports: import.meta.env.VITE_SPORTS_GRAPHQL_ENDPOINT,
+        social: import.meta.env.VITE_SOCIAL_GRAPHQL_ENDPOINT,
+      };
+
+  const explicit = envMap[domain];
+  if (explicit) return explicit;
+
+  const baseUrl = isSecondary ? getSecondaryGraphQLUrl() : getPrimaryGraphQLUrl();
+  if (domain === 'politi') {
+    return baseUrl;
+  }
+
+  if (/\/graphql\/(async|politi|organ|sports|social)\/?$/i.test(baseUrl)) {
+    return baseUrl.replace(/\/graphql\/(async|politi|organ|sports|social)\/?$/i, `/graphql/${domain}/`);
+  }
+
+  return `${baseUrl.replace(/\/+$/, '')}/graphql/${domain}/`;
 };
 
 export const getPrimaryTimeoutMs = (): number => {

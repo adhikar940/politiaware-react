@@ -163,7 +163,7 @@ const Council: React.FC = () => {
 
   // Map API response to MLCRecord objects (current page batch)
   const mlcList: MLCRecord[] = useMemo(() => {
-    const rawList = data?.allMLCs?.data;
+    const rawList = data?.allMLCs?.items;
     if (!rawList || !Array.isArray(rawList)) return [];
 
     return rawList.map((item: any, idx: number) => ({

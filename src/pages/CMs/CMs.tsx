@@ -164,7 +164,7 @@ const CMs: React.FC = () => {
 
   // Map API response to CmRecord objects (current page batch)
   const cmsList: CmRecord[] = useMemo(() => {
-    const rawList = data?.allCms?.data;
+    const rawList = data?.allCms?.items;
     if (!rawList || !Array.isArray(rawList)) return [];
 
     return rawList.map((item: any, idx: number) => ({

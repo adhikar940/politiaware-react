@@ -28,7 +28,7 @@ jobs:
           VITE_RETRY_TIMEOUT_MS: '5000'
 
       - name: Deploy dist to Cloudflare Pages
-        run: npx wrangler@latest pages deploy dist --project-name "${CLOUDFLARE_PAGES_PROJECT:-politiaware-react}"
+        run: npx wrangler@latest pages deploy dist --project-name "${CLOUDFLARE_PAGES_PROJECT:-adhikar-react}"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

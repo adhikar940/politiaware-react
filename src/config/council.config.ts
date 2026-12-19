@@ -7,7 +7,7 @@ export const councilConfig: EntityConfig = {
     queryName: 'allMLCs',
     aggregatorQueryName: 'mlcaggregator',
     filterTypeName: 'AsyncFilterCouncilMlcDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'party.partyname', 'party.partyColor'],
   },

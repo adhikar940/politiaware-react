@@ -35,7 +35,7 @@ export interface GraphQLConfig {
   queryName: string;          // GraphQL query operation (e.g. 'allCms', 'allGovernors')
   aggregatorQueryName?: string;// Aggregator query operation (e.g. 'cmaggregator', 'loksabhampaggregator')
   filterTypeName: string;     // Strawberry filter input type (e.g. 'AsyncFilterCmCmDepth1')
-  rootDataKey?: string;       // Defaults to 'data'
+  rootDataKey?: string;       // Defaults to 'items'
   totalCountKey?: string;     // Defaults to 'total'
   extraFields?: string[];     // Extra fields needed in query (e.g. ['ispresent', 'id'])
 }

@@ -7,7 +7,7 @@ export const cmsConfig: EntityConfig = {
     queryName: 'allCms',
     aggregatorQueryName: 'cmaggregator',
     filterTypeName: 'AsyncFilterCmCmDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'ispresent', 'party.partyname', 'party.partyColor'],
   },

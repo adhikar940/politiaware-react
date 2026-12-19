@@ -7,7 +7,7 @@ export const rajyasabhaConfig: EntityConfig = {
     queryName: 'allRajyasabhaMPs',
     aggregatorQueryName: 'rajyasabhampaggregator',
     filterTypeName: 'AsyncFilterRajyasabhaRajyasabhampDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'party.partyname', 'party.partyColor'],
   },

@@ -7,7 +7,7 @@ export const governorsConfig: EntityConfig = {
     queryName: 'allGovernors',
     aggregatorQueryName: 'governoraggregator',
     filterTypeName: 'AsyncFilterGovernorGovernorDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'ispresent', 'birthCity.cityName', 'birthCity.state.Statename'],
   },

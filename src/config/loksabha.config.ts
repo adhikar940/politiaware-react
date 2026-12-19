@@ -7,7 +7,7 @@ export const loksabhaConfig: EntityConfig = {
     queryName: 'allLokSabhaMPs',
     aggregatorQueryName: 'loksabhampaggregator',
     filterTypeName: 'AsyncFilterLoksabhaLoksabhampDepth1',
-    rootDataKey: 'data',
+    rootDataKey: 'items',
     totalCountKey: 'total',
     extraFields: ['id', 'party.partyname', 'party.partyColor'],
   },

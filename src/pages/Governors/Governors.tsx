@@ -163,7 +163,7 @@ const Governors: React.FC = () => {
 
   // Map API response to GovernorRecord objects (current page batch)
   const governorsList: GovernorRecord[] = useMemo(() => {
-    const rawList = data?.allGovernors?.data;
+    const rawList = data?.allGovernors?.items;
     if (!rawList || !Array.isArray(rawList)) return [];
 
     return rawList.map((item: any, idx: number) => ({

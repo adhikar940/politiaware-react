@@ -101,7 +101,7 @@ export function buildGraphQLQuery(config: EntityConfig): DocumentNode {
         ${config.graphql.totalCountKey || 'total'}
         offset
         limit
-        ${config.graphql.rootDataKey || 'data'} {
+        ${config.graphql.rootDataKey || 'items'} {
 ${selectionString}
         }
       }

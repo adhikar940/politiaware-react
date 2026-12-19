@@ -166,3 +166,42 @@
   color: #64748b;
   font-family: monospace;
 }
+
+.sidemenu-subscriptions-box {
+  padding: 0 8px 4px 8px;
+}
+
+.sidemenu-sub-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px 6px 8px;
+}
+
+.sidemenu-sub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(0, 229, 190, 0.35);
+  background: rgba(0, 229, 190, 0.12);
+  color: #a7f3d0;
+  cursor: pointer;
+}
+
+.sidemenu-sub-chip.removed {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.sidemenu-domain-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 14px;
+}

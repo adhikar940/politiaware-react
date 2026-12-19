@@ -6,7 +6,7 @@ export const GET_ALL_GOVERNORS = gql`
       total
       offset
       limit
-      data {
+      items {
         id
         name
         gender

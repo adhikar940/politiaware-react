@@ -1,0 +1,87 @@
+.adhikar-ad-card {
+  background: #f1f5f9;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adhikar-ad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adhikar-ad-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.adhikar-ad-provider {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.adhikar-ad-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #334155;
+  gap: 4px;
+}
+
+.adhikar-ad-placeholder.rect {
+  min-height: 200px;
+}
+
+.adhikar-ad-placeholder.native {
+  min-height: 76px;
+}
+
+.adhikar-ad-placeholder.leaderboard {
+  min-height: 60px;
+}
+
+.adhikar-ad-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.adhikar-ad-sub {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.adhikar-ad-mobile-banner {
+  background: #f1f5f9;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  min-height: 50px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.adhikar-ad-mobile-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}

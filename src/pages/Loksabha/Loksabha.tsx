@@ -164,7 +164,7 @@ const Loksabha: React.FC = () => {
 
   // Map API response to LokSabhaRecord objects (current page batch)
   const mpList: LokSabhaRecord[] = useMemo(() => {
-    const rawList = data?.allLokSabhaMPs?.data;
+    const rawList = data?.allLokSabhaMPs?.items;
     if (!rawList || !Array.isArray(rawList)) return [];
 
     return rawList.map((item: any, idx: number) => ({

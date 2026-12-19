@@ -6,7 +6,7 @@ export const GET_ALL_MLAS = gql`
       total
       offset
       limit
-      data {
+      items {
         id
         name
         gender
