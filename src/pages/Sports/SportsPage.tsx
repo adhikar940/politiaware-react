@@ -4,6 +4,7 @@ import { fetchGraphQL } from '../../services/graphqlService';
 import { useAdhikar } from '../../context/AdhikarContext';
 import { TopDomainBar, MobileBottomNav } from '../../components/TopDomainBar/TopDomainBar';
 import { SocialFeed } from '../../components/SocialFeed/SocialFeed';
+import { DomainInfoNavBar } from '../../components/DomainInfoNavBar/DomainInfoNavBar';
 import { AdSlot } from '../../components/ads';
 import '../DomainPages.css';
 
@@ -196,6 +197,9 @@ const SportsPage: React.FC = () => {
             </div>
             <span className="domain-tag">{interests.length} Selected Disciplines</span>
           </div>
+
+          {/* Domain left-menu items shown as tabs directly beneath Info */}
+          <DomainInfoNavBar domain="sports" />
 
           <div className="domain-main-grid">
             <div className={`domain-left-col ${subTab === 'social' ? 'desktop-only' : ''}`}>

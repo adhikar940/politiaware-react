@@ -5,6 +5,7 @@ export type DomainKey = 'politiaware' | 'organ' | 'sports' | 'general';
 export type SubTabKey = 'info' | 'social';
 export type PolitiawareTier = 'citizen' | 'adhikar' | 'ex_adhikar';
 export type RepresentativeRole = 'MP' | 'MLA' | 'Ward Member' | 'Sarpanch';
+export type PresenceStatus = 'active' | 'away' | 'offline';
 
 export interface DomainModulesState {
   politiaware: boolean;
@@ -47,6 +48,15 @@ export interface FriendMember {
   activeModules: DomainModulesState;
   status: FriendStatus;
   location: string;
+  isOnline?: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  peerId: string;
+  senderId: string;
+  content: string;
+  createdAt: string;
 }
 
 export interface SocialCommentItem {
@@ -88,6 +98,8 @@ interface PersistedState {
   subscriptions: ConstituencySubscription[];
   friends: FriendMember[];
   posts: SocialPostItem[];
+  presenceStatus?: PresenceStatus;
+  chatMessages?: ChatMessage[];
 }
 
 const STORAGE_KEY = 'adhikar_unified_state_v1';
@@ -144,6 +156,7 @@ const DEFAULT_FRIENDS: FriendMember[] = [
     activeModules: { politiaware: true, organ: true, sports: true, general: true },
     status: 'accepted',
     location: 'Hyderabad, Telangana',
+    isOnline: true,
   },
   {
     id: 'friend-1',
@@ -155,6 +168,7 @@ const DEFAULT_FRIENDS: FriendMember[] = [
     activeModules: { politiaware: true, organ: true, sports: true, general: true },
     status: 'accepted',
     location: 'Pune, Maharashtra',
+    isOnline: true,
   },
   {
     id: 'friend-2',
@@ -166,6 +180,7 @@ const DEFAULT_FRIENDS: FriendMember[] = [
     activeModules: { politiaware: true, organ: false, sports: true, general: true },
     status: 'accepted',
     location: 'Kochi, Kerala',
+    isOnline: true,
   },
   {
     id: 'req-1',
@@ -177,6 +192,7 @@ const DEFAULT_FRIENDS: FriendMember[] = [
     activeModules: { politiaware: true, organ: true, sports: false, general: true },
     status: 'pending_incoming',
     location: 'Jaipur, Rajasthan',
+    isOnline: true,
   },
   {
     id: 'sug-1',
@@ -188,6 +204,17 @@ const DEFAULT_FRIENDS: FriendMember[] = [
     activeModules: { politiaware: false, organ: true, sports: true, general: true },
     status: 'suggested',
     location: 'Nagpur, Maharashtra',
+    isOnline: false,
+  },
+];
+
+const DEFAULT_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'msg-1',
+    peerId: 'friend-1',
+    senderId: 'friend-1',
+    content: 'Hi! Did you check the Ward 4 update?',
+    createdAt: 'Just now',
   },
 ];
 
@@ -311,6 +338,8 @@ function loadInitialState(): PersistedState {
         subscriptions: parsed.subscriptions?.length ? parsed.subscriptions : DEFAULT_SUBSCRIPTIONS,
         friends: parsed.friends?.length ? parsed.friends : DEFAULT_FRIENDS,
         posts: parsed.posts?.length ? parsed.posts : DEFAULT_POSTS,
+        presenceStatus: parsed.presenceStatus ?? 'active',
+        chatMessages: parsed.chatMessages?.length ? parsed.chatMessages : DEFAULT_CHAT_MESSAGES,
       };
     }
   } catch {
@@ -321,6 +350,8 @@ function loadInitialState(): PersistedState {
     subscriptions: DEFAULT_SUBSCRIPTIONS,
     friends: DEFAULT_FRIENDS,
     posts: DEFAULT_POSTS,
+    presenceStatus: 'active',
+    chatMessages: DEFAULT_CHAT_MESSAGES,
   };
 }
 
@@ -333,6 +364,20 @@ export interface AdhikarContextValue {
   posts: SocialPostItem[];
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
+  presenceStatus: PresenceStatus;
+  setPresenceStatus: (status: PresenceStatus) => void;
+  cyclePresenceStatus: () => void;
+  isRightSidebarOpen: boolean;
+  setIsRightSidebarOpen: (open: boolean) => void;
+  chatMessages: ChatMessage[];
+  activeChatPeerId: string | null;
+  isChatMinimized: boolean;
+  isChatVisible: boolean;
+  unreadChatCount: number;
+  openChatWithFriend: (peerId: string) => void;
+  toggleChatMinimized: () => void;
+  closeChatWindow: () => void;
+  sendChatMessage: (peerId: string, content: string) => void;
   setActiveDomain: (domain: DomainKey) => void;
   setSubTab: (tab: SubTabKey) => void;
   createUnifiedAccount: (input: RegisterAccountInput) => MemberAccount;
@@ -363,16 +408,40 @@ export const AdhikarProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [activeDomain, setActiveDomainState] = useState<DomainKey>('politiaware');
   const [subTab, setSubTab] = useState<SubTabKey>('info');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [presenceStatus, setPresenceStatus] = useState<PresenceStatus>(
+    initial.presenceStatus ?? 'active'
+  );
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(
+    initial.chatMessages ?? DEFAULT_CHAT_MESSAGES
+  );
+  const [activeChatPeerId, setActiveChatPeerId] = useState<string | null>(() => {
+    const firstAccepted =
+      initial.friends.find((f) => f.status === 'accepted' && f.id === 'friend-1') ||
+      initial.friends.find((f) => f.status === 'accepted');
+    return firstAccepted?.id ?? null;
+  });
+  // 1-on-1 chat window is always minimized by default
+  const [isChatMinimized, setIsChatMinimized] = useState(true);
+  const [isChatVisible, setIsChatVisible] = useState(true);
+  const [unreadChatCount, setUnreadChatCount] = useState(1);
 
-  // Persist account, modules, subscriptions, friends, and posts locally
+  // Persist account, modules, subscriptions, friends, posts, presence & chat locally
   useEffect(() => {
     try {
-      const payload: PersistedState = { account, subscriptions, friends, posts };
+      const payload: PersistedState = {
+        account,
+        subscriptions,
+        friends,
+        posts,
+        presenceStatus,
+        chatMessages,
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
-  }, [account, subscriptions, friends, posts]);
+  }, [account, subscriptions, friends, posts, presenceStatus, chatMessages]);
 
   // Best-effort sync of remote social feed when backend /graphql/social/ is reachable
   useEffect(() => {
@@ -613,6 +682,54 @@ export const AdhikarProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
   }, []);
 
+  const cyclePresenceStatus = useCallback(() => {
+    setPresenceStatus((prev) => {
+      if (prev === 'active') return 'away';
+      if (prev === 'away') return 'offline';
+      return 'active';
+    });
+  }, []);
+
+  const openChatWithFriend = useCallback((peerId: string) => {
+    setActiveChatPeerId(peerId);
+    setIsChatVisible(true);
+    setIsChatMinimized(false);
+    setUnreadChatCount(0);
+  }, []);
+
+  const toggleChatMinimized = useCallback(() => {
+    setIsChatMinimized((prev) => {
+      const next = !prev;
+      if (!next) {
+        setUnreadChatCount(0);
+      }
+      return next;
+    });
+  }, []);
+
+  const closeChatWindow = useCallback(() => {
+    setIsChatVisible(false);
+    setIsChatMinimized(true);
+  }, []);
+
+  const sendChatMessage = useCallback(
+    (peerId: string, content: string) => {
+      const trimmed = content.trim().slice(0, 1000);
+      if (!trimmed) return;
+      const senderId = account?.id ?? 'guest-demo';
+      const newMessage: ChatMessage = {
+        id: `chat-${Date.now()}`,
+        peerId,
+        senderId,
+        content: trimmed,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setChatMessages((prev) => [...prev, newMessage]);
+      setUnreadChatCount(0);
+    },
+    [account]
+  );
+
   const getVisiblePostsForTab = useCallback(
     (tab: DomainKey): SocialPostItem[] => {
       if (account && !account.modules[tab]) {
@@ -642,6 +759,20 @@ export const AdhikarProvider: React.FC<{ children: React.ReactNode }> = ({ child
     posts,
     isAuthModalOpen,
     setIsAuthModalOpen,
+    presenceStatus,
+    setPresenceStatus,
+    cyclePresenceStatus,
+    isRightSidebarOpen,
+    setIsRightSidebarOpen,
+    chatMessages,
+    activeChatPeerId,
+    isChatMinimized,
+    isChatVisible,
+    unreadChatCount,
+    openChatWithFriend,
+    toggleChatMinimized,
+    closeChatWindow,
+    sendChatMessage,
     setActiveDomain,
     setSubTab,
     createUnifiedAccount,

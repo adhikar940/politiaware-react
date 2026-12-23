@@ -58,7 +58,10 @@ export const TopDomainBar: React.FC<{ pageSubtitle?: string }> = ({ pageSubtitle
     setSubTab,
     isAuthModalOpen,
     setIsAuthModalOpen,
+    friends,
+    setIsRightSidebarOpen,
   } = useAdhikar();
+  const pendingRequestsCount = friends.filter((f) => f.status === 'pending_incoming').length;
   const navigate = useNavigate();
   const location = useLocation();
   const [sloganIdx, setSloganIdx] = useState(0);
@@ -137,6 +140,17 @@ export const TopDomainBar: React.FC<{ pageSubtitle?: string }> = ({ pageSubtitle
           </div>
 
           <IonButtons slot="end">
+            <button
+              type="button"
+              className="adhikar-friends-drawer-btn"
+              aria-label="Open friends and activity panel"
+              onClick={() => setIsRightSidebarOpen(true)}
+            >
+              <IonIcon icon={peopleOutline} />
+              {pendingRequestsCount > 0 && (
+                <span className="adhikar-friends-drawer-badge">{pendingRequestsCount}</span>
+              )}
+            </button>
             <button
               type="button"
               className="adhikar-account-pill"

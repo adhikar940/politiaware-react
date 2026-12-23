@@ -11,54 +11,13 @@ import {
 } from '@ionic/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  homeOutline,
-  ribbonOutline,
-  businessOutline,
-  libraryOutline,
-  peopleOutline,
-  layersOutline,
-  heartOutline,
-  trophyOutline,
-  chatbubblesOutline,
   closeOutline,
   addOutline,
   settingsOutline,
 } from 'ionicons/icons';
+import { DOMAIN_NAV_PAGES } from '../../config/domainNav';
 import { DOMAIN_META, DomainKey, useAdhikar } from '../../context/AdhikarContext';
 import './SideMenu.css';
-
-interface AppPage {
-  title: string;
-  url: string;
-  count?: number | string;
-  customIcon?: string;
-  icon?: string;
-}
-
-const POLITI_PAGES: AppPage[] = [
-  { title: 'Home', url: '/home', icon: homeOutline },
-  { title: 'Chief Ministers (CMs)', url: '/CMs', count: 31, customIcon: '/assets/images/cm.png' },
-  { title: 'Governors', url: '/Governors', count: 37, icon: ribbonOutline },
-  { title: 'Lok Sabha', url: '/Loksabha', count: 544, icon: businessOutline },
-  { title: 'Rajya Sabha', url: '/Rajyasabha', count: 244, icon: libraryOutline },
-  { title: 'Assembly (MLAs)', url: '/Assembly', count: '4,108', icon: peopleOutline },
-  { title: 'Council (MLCs)', url: '/Council', count: 408, icon: layersOutline },
-];
-
-const ORGAN_PAGES: AppPage[] = [
-  { title: 'Organ Body Explorer', url: '/organ', icon: heartOutline },
-  { title: 'Organ Social Tab', url: '/organ?tab=social', icon: chatbubblesOutline },
-];
-
-const SPORTS_PAGES: AppPage[] = [
-  { title: 'Olympic & Health Awareness', url: '/sports', icon: trophyOutline },
-  { title: 'Sports Social Tab', url: '/sports?tab=social', icon: chatbubblesOutline },
-];
-
-const GENERAL_PAGES: AppPage[] = [
-  { title: 'General Social Feed', url: '/general', icon: chatbubblesOutline },
-  { title: 'Friends & Requests', url: '/friends', icon: peopleOutline },
-];
 
 const SideMenu: React.FC = () => {
   const location = useLocation();
@@ -74,14 +33,7 @@ const SideMenu: React.FC = () => {
     setIsAuthModalOpen,
   } = useAdhikar();
 
-  const pagesByDomain: Record<DomainKey, AppPage[]> = {
-    politiaware: POLITI_PAGES,
-    organ: ORGAN_PAGES,
-    sports: SPORTS_PAGES,
-    general: GENERAL_PAGES,
-  };
-
-  const activePages = pagesByDomain[activeDomain] || POLITI_PAGES;
+  const activePages = DOMAIN_NAV_PAGES[activeDomain] || DOMAIN_NAV_PAGES.politiaware;
 
   return (
     <IonMenu
@@ -142,8 +94,11 @@ const SideMenu: React.FC = () => {
           {activePages.map((appPage, index) => {
             const targetPath = appPage.url.split('?')[0];
             const isSocialTarget = appPage.url.includes('tab=social');
+            const lowerPath = location.pathname.toLowerCase();
             const isSelected =
-              !isSocialTarget && location.pathname.toLowerCase() === targetPath.toLowerCase();
+              !isSocialTarget &&
+              (lowerPath === targetPath.toLowerCase() ||
+                (targetPath === '/organ/awareness' && lowerPath === '/organ'));
 
             return (
               <IonMenuToggle key={index} autoHide={false}>

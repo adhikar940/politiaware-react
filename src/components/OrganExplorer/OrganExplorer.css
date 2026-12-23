@@ -1,0 +1,607 @@
+.organ-explorer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.organ-explorer-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.organ-quick-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.organ-quick-pill {
+  flex: 0 0 auto;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.organ-quick-pill:hover {
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+.organ-quick-pill.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+}
+
+.organ-explorer-split {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.92fr) 1.08fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .organ-explorer-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Interactive Body Stage */
+.organ-body-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.organ-body-svg {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.organ-body-caption {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+}
+
+/* SVG Organ Hotspot States */
+.organ-svg-hotspot {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.organ-svg-hotspot .organ-shape {
+  fill: #fda4af;
+  fill-opacity: 0.72;
+  stroke: #be123c;
+  stroke-width: 1.8;
+  transition: fill 0.18s ease, fill-opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.organ-svg-hotspot.organ-slug-cornea .organ-shape {
+  fill: #93c5fd;
+  stroke: #1d4ed8;
+}
+
+.organ-svg-hotspot.organ-slug-lung .organ-shape {
+  fill: #fbcfe8;
+  stroke: #be185d;
+}
+
+.organ-svg-hotspot.organ-slug-heart .organ-shape {
+  fill: #fb7185;
+  stroke: #9f1239;
+}
+
+.organ-svg-hotspot.organ-slug-liver .organ-shape {
+  fill: #fdba74;
+  stroke: #c2410c;
+}
+
+.organ-svg-hotspot.organ-slug-kidney .organ-shape {
+  fill: #fca5a5;
+  stroke: #991b1b;
+}
+
+.organ-svg-hotspot.organ-slug-pancreas .organ-shape {
+  fill: #fde047;
+  stroke: #a16207;
+}
+
+.organ-svg-hotspot.organ-slug-intestine .organ-shape {
+  fill: #fed7aa;
+  stroke: #c2410c;
+}
+
+.organ-svg-hotspot.organ-slug-skin .organ-shape {
+  fill: #99f6e4;
+  stroke: #0f766e;
+}
+
+.organ-svg-hotspot.is-hovered .organ-shape,
+.organ-svg-hotspot:focus-visible .organ-shape {
+  fill-opacity: 0.95;
+  stroke-width: 2.6;
+}
+
+.organ-svg-hotspot.is-selected .organ-shape {
+  fill: #e11d48;
+  fill-opacity: 0.92;
+  stroke: #881337;
+  stroke-width: 2.8;
+  filter: url(#organActiveGlow);
+}
+
+.organ-svg-hotspot.is-dimmed {
+  opacity: 0.24;
+}
+
+.organ-pulse-ring {
+  fill: none;
+  stroke: #e11d48;
+  stroke-width: 2;
+  stroke-opacity: 0.7;
+  animation: organPulse 1.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes organPulse {
+  0% {
+    transform: scale(0.85);
+    stroke-opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    stroke-opacity: 0;
+  }
+}
+
+/* Desktop Floating Hover Tooltip */
+.organ-hover-tooltip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 4;
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+  pointer-events: none;
+}
+
+.organ-hover-tooltip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.organ-hover-tooltip-top strong {
+  font-size: 14px;
+}
+
+.organ-hover-summary {
+  margin: 0 0 6px 0;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.organ-hover-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5eead4;
+}
+
+.organ-hover-cta {
+  color: #fde68a;
+}
+
+/* Detail & Video Panel */
+.organ-desktop-detail-col {
+  min-width: 0;
+}
+
+.organ-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.organ-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.organ-detail-title {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.organ-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.organ-timing-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.organ-timing-pill.timing-living {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.organ-timing-pill.timing-deceased {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.organ-timing-pill.timing-tissue {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.organ-window-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Info | Video Toggle */
+.organ-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.organ-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.organ-mode-btn.active {
+  background: #ffffff;
+  color: #0f766e;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* KPI Grid */
+.organ-info-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.organ-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .organ-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.organ-kpi-card {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid transparent;
+}
+
+.organ-kpi-card.waiting {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.organ-kpi-card.dying {
+  background: #fff1f2;
+  border-color: #fecdd3;
+}
+
+.organ-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.organ-kpi-card.waiting .organ-kpi-label {
+  color: #b45309;
+}
+
+.organ-kpi-card.dying .organ-kpi-label {
+  color: #be123c;
+}
+
+.organ-kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.organ-kpi-note {
+  margin: 4px 0 0 0;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.organ-fact-block {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.organ-fact-block h4 {
+  margin: 0 0 4px 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.organ-fact-block p {
+  margin: 0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.organ-video-preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.organ-video-preview-strip:hover {
+  border-color: #0d9488;
+  background: #f0fdfa;
+}
+
+.organ-video-thumb-icon {
+  font-size: 28px;
+  color: #e11d48;
+  display: flex;
+  align-items: center;
+}
+
+.organ-video-preview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.organ-video-preview-copy strong {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.organ-video-preview-copy span {
+  font-size: 11px;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.organ-stats-footnote {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+/* Video Panel */
+.organ-video-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.organ-video-lang-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.organ-lang-chip {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.organ-lang-chip.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.organ-video-embed-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.organ-video-iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  background: #0f172a;
+}
+
+.organ-video-poster-btn {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  background: #0f172a;
+}
+
+.organ-video-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+}
+
+.organ-video-poster-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.35);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.organ-video-poster-overlay ion-icon {
+  font-size: 48px;
+}
+
+.organ-video-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #0f172a;
+}
+
+.organ-youtube-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #be123c;
+  text-decoration: none;
+}
+
+.organ-video-external-card {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.organ-video-external-icon {
+  font-size: 42px;
+  color: #e11d48;
+  line-height: 1;
+}
+
+.organ-video-external-card h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.organ-video-external-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.organ-detail-cta {
+  padding-top: 4px;
+}
+
+.organ-mobile-tap-hint {
+  margin-top: 4px;
+}

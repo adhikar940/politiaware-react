@@ -1,13 +1,41 @@
-import React, { useEffect, useState } from 'react';
-import { IonContent, IonIcon, IonPage } from '@ionic/react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/react';
 import { arrowForwardOutline, closeOutline, addOutline } from 'ionicons/icons';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { fetchGraphQL } from '../../services/graphqlService';
 import { AdSlot } from '../../components/ads';
 import { TopDomainBar, MobileBottomNav } from '../../components/TopDomainBar/TopDomainBar';
 import { SocialFeed } from '../../components/SocialFeed/SocialFeed';
+import { DomainInfoNavBar } from '../../components/DomainInfoNavBar/DomainInfoNavBar';
 import { useAdhikar } from '../../context/AdhikarContext';
 import './Home.css';
+
+const CMs = lazy(() => import('../CMs/CMs'));
+const Governors = lazy(() => import('../Governors/Governors'));
+const Loksabha = lazy(() => import('../Loksabha/Loksabha'));
+const Rajyasabha = lazy(() => import('../Rajyasabha/Rajyasabha'));
+const Assembly = lazy(() => import('../Assembly/Assembly'));
+const Council = lazy(() => import('../Council/Council'));
+
+type PolitiawareSection =
+  | 'home'
+  | 'cms'
+  | 'governors'
+  | 'loksabha'
+  | 'rajyasabha'
+  | 'assembly'
+  | 'council';
+
+function resolvePolitiawareSection(pathname: string): PolitiawareSection {
+  const lower = pathname.toLowerCase();
+  if (lower.startsWith('/cms')) return 'cms';
+  if (lower.startsWith('/governors')) return 'governors';
+  if (lower.startsWith('/loksabha')) return 'loksabha';
+  if (lower.startsWith('/rajyasabha')) return 'rajyasabha';
+  if (lower.startsWith('/assembly')) return 'assembly';
+  if (lower.startsWith('/council')) return 'council';
+  return 'home';
+}
 
 interface EntityCount {
   id: string;
@@ -78,6 +106,8 @@ const DEFAULT_METRICS: EntityCount[] = [
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeSection = resolvePolitiawareSection(location.pathname);
   const { account, subTab, setSubTab, subscriptions, toggleSubscription, setActiveDomain } =
     useAdhikar();
   const [metrics, setMetrics] = useState<EntityCount[]>(DEFAULT_METRICS);
@@ -115,6 +145,25 @@ const Home: React.FC = () => {
 
   const showOrganCard = account?.modules?.organ ?? true;
   const showSportsCard = account?.modules?.sports ?? true;
+
+  const renderEmbeddedSection = () => {
+    switch (activeSection) {
+      case 'cms':
+        return <CMs embedded />;
+      case 'governors':
+        return <Governors embedded />;
+      case 'loksabha':
+        return <Loksabha embedded />;
+      case 'rajyasabha':
+        return <Rajyasabha embedded />;
+      case 'assembly':
+        return <Assembly embedded />;
+      case 'council':
+        return <Council embedded />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <IonPage id="main-content">
@@ -158,8 +207,30 @@ const Home: React.FC = () => {
             </div>
           </div>
 
-          {/* Unified Desktop 2-Column Split (Info & Analytics Left | Social Feed + 300x250 Ad Right) */}
-          <div className="home-split-grid">
+          {/* Domain left-menu items shown as tabs directly beneath Info */}
+          <DomainInfoNavBar domain="politiaware" />
+
+          {activeSection !== 'home' ? (
+            subTab === 'info' ? (
+              <Suspense
+                fallback={
+                  <div className="home-embedded-loading">
+                    <IonSpinner name="crescent" />
+                  </div>
+                }
+              >
+                {renderEmbeddedSection()}
+              </Suspense>
+            ) : (
+              <div className="home-social-col">
+                <SocialFeed tab="politiaware" showFloatingPostButton />
+                <AdSlot variant="rectangle-300x250" />
+              </div>
+            )
+          ) : (
+            <>
+              {/* Unified Desktop 2-Column Split (Info & Analytics Left | Social Feed + 300x250 Ad Right) */}
+              <div className="home-split-grid">
             {/* Left Info & Analytics Column */}
             <div className={`home-info-col ${subTab === 'social' ? 'desktop-only-col' : ''}`}>
               {/* Hero Section */}
@@ -325,6 +396,8 @@ const Home: React.FC = () => {
           <div className="desktop-only">
             <AdSlot variant="leaderboard-728x90" />
           </div>
+            </>
+          )}
         </div>
       </IonContent>
 

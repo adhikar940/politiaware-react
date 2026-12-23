@@ -107,7 +107,7 @@ export const GOVERNOR_DEFAULT_FIELDS: FilterFieldDef[] = [
   { id: 'rulingperiods.startdate', label: 'Term Start Date', dataType: 'date' },
 ];
 
-const Governors: React.FC = () => {
+const Governors: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   // 1. View Toggles (Table, Chart, Globe)
   const [selectedViews, setSelectedViews] = useState({
     table: true,
@@ -377,24 +377,8 @@ const Governors: React.FC = () => {
     setSelectedColumns(typeof val === 'string' ? val.split(',') : val);
   };
 
-  return (
-    <IonPage id="main-content">
-      {/* Top Header Toolbar */}
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
-              <IonIcon icon={menuOutline} />
-            </IonButton>
-          </IonButtons>
-          <div className="governors-toolbar-brand">
-            <img src="/assets/images/adhikar_logo.png" alt="Adhikar Politiaware Logo" className="governors-toolbar-logo" />
-            <IonTitle className="governors-toolbar-title">adhikar-politiaware &bull; State Governors</IonTitle>
-          </div>
-        </IonToolbar>
-      </IonHeader>
-
-      <IonContent fullscreen className="governors-page-content">
+  const bodyContent = (
+    <>
         <div className="governors-container">
           {/* Hero Banner with Key Metrics */}
           <div className="governors-hero-card">
@@ -967,6 +951,32 @@ const Governors: React.FC = () => {
           record={selectedDetailRecord}
           entityType="Governor"
         />
+    </>
+  );
+
+  if (embedded) {
+    return <div className="home-embedded-section">{bodyContent}</div>;
+  }
+
+  return (
+    <IonPage id="main-content">
+      {/* Top Header Toolbar */}
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
+              <IonIcon icon={menuOutline} />
+            </IonButton>
+          </IonButtons>
+          <div className="governors-toolbar-brand">
+            <img src="/assets/images/adhikar_logo.png" alt="Adhikar Politiaware Logo" className="governors-toolbar-logo" />
+            <IonTitle className="governors-toolbar-title">adhikar-politiaware &bull; State Governors</IonTitle>
+          </div>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent fullscreen className="governors-page-content">
+        {bodyContent}
       </IonContent>
     </IonPage>
   );

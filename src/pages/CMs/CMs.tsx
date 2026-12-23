@@ -108,7 +108,7 @@ export const CM_FILTER_FIELDS: FilterFieldDef[] = [
 
 export const CM_DEFAULT_FIELDS = CM_FILTER_FIELDS;
 
-const CMs: React.FC = () => {
+const CMs: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   // 1. View Toggles (Table, Chart, Globe)
   const [selectedViews, setSelectedViews] = useState({
     table: true,
@@ -390,24 +390,8 @@ const CMs: React.FC = () => {
     setSelectedColumns(typeof val === 'string' ? val.split(',') : val);
   };
 
-  return (
-    <IonPage id="main-content">
-      {/* Top Header Toolbar */}
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
-              <IonIcon icon={menuOutline} />
-            </IonButton>
-          </IonButtons>
-          <div className="cms-toolbar-brand">
-            <img src="/assets/images/adhikar_logo.png" alt="Adhikar Politiaware Logo" className="cms-toolbar-logo" />
-            <IonTitle className="cms-toolbar-title">adhikar-politiaware &bull; Chief Ministers</IonTitle>
-          </div>
-        </IonToolbar>
-      </IonHeader>
-
-      <IonContent fullscreen className="cms-page-content">
+  const bodyContent = (
+    <>
         <div className="cms-container">
           {/* Hero Banner with Key Metrics */}
           <div className="cms-hero-card">
@@ -981,6 +965,32 @@ const CMs: React.FC = () => {
           record={selectedDetailRecord}
           entityType="Chief Minister"
         />
+    </>
+  );
+
+  if (embedded) {
+    return <div className="home-embedded-section">{bodyContent}</div>;
+  }
+
+  return (
+    <IonPage id="main-content">
+      {/* Top Header Toolbar */}
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
+              <IonIcon icon={menuOutline} />
+            </IonButton>
+          </IonButtons>
+          <div className="cms-toolbar-brand">
+            <img src="/assets/images/adhikar_logo.png" alt="Adhikar Politiaware Logo" className="cms-toolbar-logo" />
+            <IonTitle className="cms-toolbar-title">adhikar-politiaware &bull; Chief Ministers</IonTitle>
+          </div>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent fullscreen className="cms-page-content">
+        {bodyContent}
       </IonContent>
     </IonPage>
   );

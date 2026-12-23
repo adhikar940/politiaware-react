@@ -5,82 +5,23 @@ import {
   openOutline,
   callOutline,
 } from 'ionicons/icons';
+import { useLocation } from 'react-router-dom';
 import { fetchGraphQL } from '../../services/graphqlService';
 import { useAdhikar } from '../../context/AdhikarContext';
 import { TopDomainBar, MobileBottomNav } from '../../components/TopDomainBar/TopDomainBar';
 import { SocialFeed } from '../../components/SocialFeed/SocialFeed';
+import { DomainInfoNavBar } from '../../components/DomainInfoNavBar/DomainInfoNavBar';
 import { AdSlot } from '../../components/ads';
+import { OrganAwarenessExplorer } from '../../components/OrganExplorer/OrganAwarenessExplorer';
+import {
+  FALLBACK_ORGAN_PROFILES,
+  FALLBACK_ORGAN_VIDEOS,
+  OrganArticleItem,
+  OrganNodalItem,
+  OrganProfileItem,
+  OrganVideoItem,
+} from '../../components/OrganExplorer/organTypes';
 import '../DomainPages.css';
-
-interface OrganProfileItem {
-  id: string | number;
-  slug: string;
-  name: string;
-  bodyRegion: string;
-  shortSummary: string;
-  waitingCount: number;
-  donationTiming: string;
-  preservationWindow: string;
-}
-
-interface OrganArticleItem {
-  id: string | number;
-  title: string;
-  category: string;
-  summary: string;
-}
-
-interface OrganNodalItem {
-  id: string | number;
-  name: string;
-  level: string;
-  officialPortalUrl: string;
-  pledgeUrl: string;
-  helpline: string;
-}
-
-const FALLBACK_ORGANS: OrganProfileItem[] = [
-  {
-    id: 1,
-    slug: 'kidneys',
-    name: 'Kidneys',
-    bodyRegion: 'abdomen',
-    shortSummary: 'One donor can save 2 lives; living or deceased donation possible.',
-    waitingCount: 200000,
-    donationTiming: 'living_and_deceased',
-    preservationWindow: '24–36 hours',
-  },
-  {
-    id: 2,
-    slug: 'liver',
-    name: 'Liver',
-    bodyRegion: 'abdomen',
-    shortSummary: 'Can regenerate; supports both living partial and deceased donation.',
-    waitingCount: 80000,
-    donationTiming: 'living_and_deceased',
-    preservationWindow: '8–12 hours',
-  },
-  {
-    id: 3,
-    slug: 'heart',
-    name: 'Heart',
-    bodyRegion: 'chest',
-    shortSummary: 'Critical life-saving transplant after brain-stem death certification.',
-    waitingCount: 50000,
-    donationTiming: 'deceased_only',
-    preservationWindow: '4–6 hours',
-  },
-  {
-    id: 4,
-    slug: 'corneas',
-    name: 'Eyes (Corneas)',
-    bodyRegion: 'head',
-    shortSummary: 'Restores sight to 2 people; can be donated even after cardiac death.',
-    waitingCount: 100000,
-    donationTiming: 'tissue_post_cardiac',
-    preservationWindow: 'Up to 6 hours retrieval',
-  },
-];
 
 const FALLBACK_ARTICLES: OrganArticleItem[] = [
   {
@@ -104,51 +45,94 @@ const FALLBACK_NODAL: OrganNodalItem[] = [
     id: 1,
     name: 'National Organ & Tissue Transplant Organisation (NOTTO)',
     level: 'NOTTO',
-    officialPortalUrl: 'https://notto.mohfw.gov.in/',
+    officialPortalUrl: 'https://www.notto.mohfw.gov.in/',
     pledgeUrl: 'https://notto.abdm.gov.in/',
     helpline: '1800-11-4770 (24x7 Toll-Free)',
   },
 ];
 
-const BODY_REGIONS = [
-  { id: 'all', label: 'All Regions' },
-  { id: 'head', label: 'Head & Eyes' },
-  { id: 'chest', label: 'Chest' },
-  { id: 'abdomen', label: 'Abdomen' },
-  { id: 'systemic', label: 'Systemic / Tissue' },
-];
-
 const OrganPage: React.FC = () => {
+  const location = useLocation();
   const { account, subTab, setSubTab, togglePledgedOrgan } = useAdhikar();
-  const [regionFilter, setRegionFilter] = useState('all');
-  const [organs, setOrgans] = useState<OrganProfileItem[]>(FALLBACK_ORGANS);
+  const [organs, setOrgans] = useState<OrganProfileItem[]>(FALLBACK_ORGAN_PROFILES);
+  const [videos, setVideos] = useState<OrganVideoItem[]>(FALLBACK_ORGAN_VIDEOS);
   const [articles, setArticles] = useState<OrganArticleItem[]>(FALLBACK_ARTICLES);
   const [nodalCenters, setNodalCenters] = useState<OrganNodalItem[]>(FALLBACK_NODAL);
 
   useEffect(() => {
+    if (location.pathname.toLowerCase() === '/organ/awareness' && subTab !== 'info') {
+      setSubTab('info');
+    }
+  }, [location.pathname, subTab, setSubTab]);
+
+  useEffect(() => {
     const ORGAN_QUERY = `
       query GetOrganAwareness {
-        allOrganProfiles(limit: 20) {
+        allOrganProfiles(
+          filters: { isActive: { exact: true } }
+          orderBy: ["display_order"]
+          limit: 20
+        ) {
           items {
             id
             slug
             name
             bodyRegion
+            displayOrder
             shortSummary
+            organFunction
             waitingCount
+            waitingNote
+            annualDeathsUnavailable
+            deathStatNote
+            transplantsPerYear
+            statsSource
+            statsUpdatedYear
             donationTiming
+            whenCanDonate
             preservationWindow
+            youtubeUrl
+            videoTitle
+            videoDurationSec
+            posterImageUrl
+            defaultViewMode
           }
         }
-        allOrganAwarenessArticles(limit: 10) {
+        allOrganVideos(
+          filters: { isActive: { exact: true } }
+          limit: 50
+        ) {
+          items {
+            id
+            organ {
+              id
+              slug
+            }
+            language
+            title
+            youtubeUrl
+            thumbnailUrl
+            durationSec
+            isPrimary
+          }
+        }
+        allOrganAwarenessArticles(
+          filters: { isPublished: { exact: true } }
+          limit: 10
+        ) {
           items {
             id
             title
             category
             summary
+            body
+            youtubeUrl
           }
         }
-        allOrganNodalCenters(limit: 10) {
+        allOrganNodalCenters(
+          filters: { isActive: { exact: true } }
+          limit: 10
+        ) {
           items {
             id
             name
@@ -163,7 +147,24 @@ const OrganPage: React.FC = () => {
 
     fetchGraphQL(ORGAN_QUERY, undefined, 'organ')
       .then((res) => {
-        if (res?.allOrganProfiles?.items?.length) setOrgans(res.allOrganProfiles.items);
+        if (res?.allOrganProfiles?.items?.length) {
+          setOrgans(res.allOrganProfiles.items);
+        }
+        if (res?.allOrganVideos?.items?.length) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const mappedVideos: OrganVideoItem[] = res.allOrganVideos.items.map((v: any) => ({
+            id: v.id,
+            organId: v.organ?.id ?? '',
+            organSlug: v.organ?.slug ?? '',
+            language: v.language,
+            title: v.title,
+            youtubeUrl: v.youtubeUrl,
+            thumbnailUrl: v.thumbnailUrl,
+            durationSec: v.durationSec,
+            isPrimary: v.isPrimary,
+          }));
+          setVideos(mappedVideos);
+        }
         if (res?.allOrganAwarenessArticles?.items?.length) {
           setArticles(res.allOrganAwarenessArticles.items);
         }
@@ -176,15 +177,14 @@ const OrganPage: React.FC = () => {
       });
   }, []);
 
-  const filteredOrgans =
-    regionFilter === 'all'
-      ? organs
-      : organs.filter((o) => o.bodyRegion === regionFilter);
-
   const primaryPledgeUrl =
     nodalCenters[0]?.pledgeUrl || 'https://notto.abdm.gov.in/';
 
-  const handleGovtPledgeRedirect = () => {
+  const handleGovtPledgeRedirect = (selectedOrgan?: OrganProfileItem) => {
+    const sourceTab = selectedOrgan
+      ? `organ_awareness:${selectedOrgan.slug}`.slice(0, 32)
+      : 'organ';
+
     fetchGraphQL(
       `
       mutation LogPledgeRedirect($sourceTab: String!, $targetUrl: String!) {
@@ -193,7 +193,7 @@ const OrganPage: React.FC = () => {
         }
       }
       `,
-      { sourceTab: 'organ', targetUrl: primaryPledgeUrl },
+      { sourceTab, targetUrl: primaryPledgeUrl },
       'organ'
     ).catch(() => {
       // Best-effort analytics log
@@ -217,7 +217,7 @@ const OrganPage: React.FC = () => {
               </p>
             </div>
             <div className="organ-pledge-actions">
-              <IonButton color="light" onClick={handleGovtPledgeRedirect}>
+              <IonButton color="light" onClick={() => handleGovtPledgeRedirect()}>
                 <IonIcon slot="end" icon={openOutline} />
                 Pledge on Official Govt Portal
               </IonButton>
@@ -253,43 +253,17 @@ const OrganPage: React.FC = () => {
             <span className="domain-tag">NOTTO Helpline: 1800-11-4770</span>
           </div>
 
+          {/* Domain left-menu items shown as tabs directly beneath Info */}
+          <DomainInfoNavBar domain="organ" />
+
           <div className="domain-main-grid">
             {/* Left Info Column */}
             <div className={`domain-left-col ${subTab === 'social' ? 'desktop-only' : ''}`}>
-              <div className="domain-card">
-                <div className="domain-card-header">
-                  <h2>Interactive Organ Explorer</h2>
-                  <span className="domain-tag">{filteredOrgans.length} Organs</span>
-                </div>
-
-                <div className="domain-chip-row">
-                  {BODY_REGIONS.map((reg) => (
-                    <button
-                      key={reg.id}
-                      type="button"
-                      className={`domain-filter-chip ${regionFilter === reg.id ? 'active' : ''}`}
-                      onClick={() => setRegionFilter(reg.id)}
-                    >
-                      {reg.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="organ-grid">
-                  {filteredOrgans.map((organ) => (
-                    <div key={organ.id} className="organ-item-card">
-                      <h4>{organ.name}</h4>
-                      <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>
-                        {organ.shortSummary}
-                      </p>
-                      <div className="organ-stat-row">
-                        <span>Waiting: {organ.waitingCount.toLocaleString()}+</span>
-                        <span>Window: {organ.preservationWindow || 'Varies'}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <OrganAwarenessExplorer
+                organs={organs}
+                videos={videos}
+                onPledgeClick={handleGovtPledgeRedirect}
+              />
 
               <div className="domain-card">
                 <div className="domain-card-header">

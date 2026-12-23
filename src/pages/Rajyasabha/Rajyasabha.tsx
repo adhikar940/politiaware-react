@@ -106,7 +106,7 @@ export const RAJYASABHA_FILTER_FIELDS: FilterFieldDef[] = [
   },
 ];
 
-const Rajyasabha: React.FC = () => {
+const Rajyasabha: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [selectedViews, setSelectedViews] = useState({
     table: true,
     map: false,
@@ -380,31 +380,8 @@ const Rajyasabha: React.FC = () => {
       });
   }, [categoryData, categoryPercentages, currentTotal, categoryColors]);
 
-  return (
-    <IonPage id="main-content">
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
-              <IonIcon icon={menuOutline} />
-            </IonButton>
-          </IonButtons>
-          <IonTitle style={{ fontWeight: 'bold' }}>Rajya Sabha Members (MPs)</IonTitle>
-          <IonButtons slot="end">
-            <IonButton
-              onClick={() => {
-                refetch();
-                refetchChart();
-              }}
-              title="Refresh Data"
-            >
-              <IonIcon icon={refreshOutline} />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-
-      <IonContent fullscreen>
+  const bodyContent = (
+    <>
         <Selectable onSelectionChange={setSelectedViews} />
 
         <div className="rajyasabha-container">
@@ -913,6 +890,39 @@ const Rajyasabha: React.FC = () => {
           record={selectedDetailRecord}
           entityType="Rajya Sabha MP"
         />
+    </>
+  );
+
+  if (embedded) {
+    return <div className="home-embedded-section">{bodyContent}</div>;
+  }
+
+  return (
+    <IonPage id="main-content">
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonButton onClick={() => document.querySelector('ion-menu')?.open()}>
+              <IonIcon icon={menuOutline} />
+            </IonButton>
+          </IonButtons>
+          <IonTitle style={{ fontWeight: 'bold' }}>Rajya Sabha Members (MPs)</IonTitle>
+          <IonButtons slot="end">
+            <IonButton
+              onClick={() => {
+                refetch();
+                refetchChart();
+              }}
+              title="Refresh Data"
+            >
+              <IonIcon icon={refreshOutline} />
+            </IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent fullscreen>
+        {bodyContent}
       </IonContent>
     </IonPage>
   );

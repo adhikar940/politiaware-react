@@ -603,4 +603,28 @@
   margin-top: 2px;
 }
 
+/* Inline embedded Politiaware directory views (CMs, Governors, LS, RS, Assembly, Council) */
+.home-embedded-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.home-embedded-section .cms-container,
+.home-embedded-section .governors-container,
+.home-embedded-section .loksabha-container,
+.home-embedded-section .rajyasabha-container,
+.home-embedded-section .assembly-container,
+.home-embedded-section .council-container {
+  padding-top: 4px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.home-embedded-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
 

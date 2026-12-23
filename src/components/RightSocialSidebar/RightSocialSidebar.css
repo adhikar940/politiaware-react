@@ -1,0 +1,735 @@
+/* Global 3-column App Shell (Main Outlet + Persistent Right Sidebar) */
+.adhikar-app-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.adhikar-main-outlet {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Right Social Sidebar */
+.adhikar-right-sidebar {
+  position: relative;
+  width: 300px;
+  flex: 0 0 300px;
+  height: 100%;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  box-shadow: -2px 0 12px rgba(15, 23, 42, 0.03);
+}
+
+.right-sidebar-backdrop {
+  display: none;
+}
+
+.right-sidebar-mobile-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.right-sidebar-mobile-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.right-sidebar-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.right-sidebar-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Section 1 — Logged-in User Card */
+.rs-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.rs-user-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rs-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-presence-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+}
+
+.rs-presence-dot.presence-active {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
+}
+
+.rs-presence-dot.presence-away {
+  background: #f59e0b;
+}
+
+.rs-presence-dot.presence-offline {
+  background: #94a3b8;
+}
+
+.rs-user-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rs-user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-user-handle {
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-status-pill {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.rs-status-pill:hover {
+  transform: translateY(-1px);
+}
+
+.rs-status-pill.presence-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rs-status-pill.presence-away {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.rs-status-pill.presence-offline {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Shared Section Chrome */
+.rs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.rs-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rs-section-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #475569;
+}
+
+.rs-link-btn {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rs-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Section 2 — Total Friends & Domain Counts */
+.rs-total-friends-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.rs-total-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rs-total-count {
+  font-size: 20px;
+  font-weight: 900;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.rs-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.rs-domain-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
+.rs-domain-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rs-domain-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-domain-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rs-domain-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rs-domain-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding-left: 14px;
+}
+
+.rs-hidden-modules-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+}
+
+.rs-hidden-modules-text {
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-activate-btn {
+  border: none;
+  background: transparent;
+  color: #0d9488;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.rs-activate-btn:hover {
+  text-decoration: underline;
+}
+
+/* Section 3 — Friend Requests */
+.rs-badge-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-empty-note {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.rs-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rs-request-row {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 8px;
+  row-gap: 6px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.rs-request-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.rs-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rs-request-info {
+  min-width: 0;
+}
+
+.rs-person-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-person-loc {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.rs-request-actions {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.rs-btn-accept,
+.rs-btn-decline {
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rs-btn-accept {
+  border: none;
+  background: #00bfa5;
+  color: #ffffff;
+}
+
+.rs-btn-accept:hover {
+  background: #0d9488;
+}
+
+.rs-btn-decline {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.rs-btn-decline:hover {
+  background: #e2e8f0;
+}
+
+/* Section 4 — Active Friends */
+.rs-active-friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rs-active-friend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rs-friend-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rs-online-dot-sm {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 1.5px solid #ffffff;
+}
+
+.rs-active-friend-row .rs-person-name {
+  flex: 1 1 auto;
+}
+
+.rs-chat-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.rs-chat-icon-btn:hover {
+  background: #f0fdfa;
+  color: #0d9488;
+  border-color: #99f6e4;
+}
+
+/* Section 5 — Persistent Ad Space (compact fit inside 300px sidebar) */
+.rs-ad-section {
+  padding-top: 10px;
+}
+
+.rs-ad-slot {
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.rs-ad-slot .adhikar-ad-placeholder.rect {
+  min-height: 150px;
+}
+
+/* Section 6 — Docked 1-on-1 Chat Window (Minimized by Default) */
+.rs-chat-dock {
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.rs-chat-header {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.rs-chat-peer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rs-chat-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rs-chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #334155;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-chat-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 1.5px solid #0f172a;
+}
+
+.rs-chat-peer-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rs-chat-peer-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-chat-peer-status {
+  font-size: 10px;
+  color: #6ee7b7;
+}
+
+.rs-chat-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rs-chat-unread {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #00bfa5;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-chat-header-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.rs-chat-header-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.rs-chat-body {
+  height: 180px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f8fafc;
+}
+
+.rs-chat-empty {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  margin: auto;
+}
+
+.rs-chat-bubble {
+  max-width: 82%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.rs-chat-bubble.theirs {
+  align-self: flex-start;
+  background: #e2e8f0;
+  color: #0f172a;
+  border-bottom-left-radius: 4px;
+}
+
+.rs-chat-bubble.mine {
+  align-self: flex-end;
+  background: #00bfa5;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.rs-chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.rs-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: #0f172a;
+  background: #f8fafc;
+  outline: none;
+}
+
+.rs-chat-input:focus {
+  border-color: #00bfa5;
+  background: #ffffff;
+}
+
+.rs-chat-send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #00bfa5;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rs-chat-send-btn:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+/* Mobile & Tablet Slide-Over Drawer (< 1024px) */
+@media (max-width: 1023px) {
+  .adhikar-right-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 310px;
+    max-width: 90vw;
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.18);
+  }
+
+  .adhikar-right-sidebar.drawer-open {
+    transform: translateX(0);
+  }
+
+  .right-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 999;
+  }
+
+  .right-sidebar-mobile-header {
+    display: flex;
+  }
+}
